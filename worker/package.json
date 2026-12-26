@@ -1,0 +1,13 @@
+{
+  "name": "bm6-agentrail-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentRail stateless Streamable-HTTP MCP + REST v1 + x402 Base USDC Cloudflare Worker",
+  "scripts": {
+    "test": "node test_worker.mjs --self-test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

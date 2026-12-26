@@ -1,0 +1,19 @@
+name = "bm6-agentrail-api"
+main = "src/index.mjs"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+[vars]
+SERVICE_NAME = "bm6-agentrail-api"
+SERVICE_VERSION = "1.0.0"
+FREE_DAILY_LIMIT = "10"
+X402_NETWORK = "eip155:8453"
+X402_NETWORK_ALIAS = "base"
+X402_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+X402_PAY_TO = "0xb5d71eB58FaD6f6d6Ff0Cbc47689732DEbd549AE"
+X402_FACILITATOR_URL = "https://x402.org/facilitator"
+UPSTREAM_DMARC_BASE = "https://sites.silentdirectivellc.com/dmarc/api"
+UPSTREAM_AEO_BASE = "https://sites.silentdirectivellc.com/aeopulse/api"
+STOREFRONT_URL = "https://bm6-agentrail.pages.dev"
+GITHUB_URL = "https://github.com/silentdirectivellc-hub/agentrail-mcp-x402"
+CONTACT_EMAIL = "ops@silentdirectivellc.com"

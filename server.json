@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.silentdirectivellc-hub/agentrail-mcp-x402",
+  "title": "AgentRail — Live DNS, DMARC, AEO, SEC Form D & Grants.gov MCP",
+  "description": "Stateless Streamable-HTTP MCP server and REST v1 micro-API suite for live DNS-over-HTTPS, email DMARC/SPF/DKIM deliverability, AI-search AEO/llms.txt auditing, SEC EDGAR Form D private placements, and Grants.gov opportunities. Includes 10 free keyless calls/UTC day/IP, x402 Base USDC per-call settlement ($0.02-$0.10), and API key plans.",
+  "version": "1.0.0",
+  "websiteUrl": "https://bm6-agentrail.pages.dev/",
+  "repository": {
+    "url": "https://github.com/silentdirectivellc-hub/agentrail-mcp-x402",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://bm6-agentrail-api.silentdirectivellc.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Optional subscriber API key for higher monthly quotas via MCPize, RapidAPI, or Zyla (omit for 10 free calls/day/IP or x402 Base USDC payment).",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "PAYMENT-SIGNATURE",
+          "description": "Optional Base64-encoded x402 v2 EIP-3009 Base Mainnet USDC authorization header ($0.02-$0.10/call).",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

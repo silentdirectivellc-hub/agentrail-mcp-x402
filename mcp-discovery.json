@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "2025-03-26",
+  "name": "agentrail-mcp",
+  "displayName": "AgentRail Live Compliance & Signals MCP",
+  "version": "1.0.0",
+  "description": "Stateless remote MCP server and REST micro-API suite for live DNS-over-HTTPS, DMARC/SPF/DKIM deliverability, AEO/llms.txt auditing, SEC EDGAR Form D private placements, and Grants.gov opportunities.",
+  "homepage": "https://bm6-agentrail.pages.dev",
+  "repository": "https://github.com/silentdirectivellc-hub/agentrail-mcp-x402",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://bm6-agentrail-api.silentdirectivellc.workers.dev/mcp",
+    "openapi": "https://bm6-agentrail-api.silentdirectivellc.workers.dev/openapi.json",
+    "llmsTxt": "https://bm6-agentrail-api.silentdirectivellc.workers.dev/llms.txt"
+  },
+  "authentication": {
+    "freeTier": {
+      "callsPerUtcDayPerIp": 10,
+      "header": null
+    },
+    "x402": {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "networkAlias": "base",
+      "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "payTo": "0xb5d71eB58FaD6f6d6Ff0Cbc47689732DEbd549AE",
+      "headers": [
+        "PAYMENT-SIGNATURE",
+        "X-PAYMENT"
+      ]
+    },
+    "fiatApiKey": {
+      "headers": [
+        "X-API-Key",
+        "Authorization",
+        "X-RapidAPI-Proxy-Secret",
+        "X-Zyla-API-Key"
+      ],
+      "plans": [
+        {
+          "id": "starter_29",
+          "name": "Starter API Key",
+          "priceUsdMonthly": 29,
+          "quota": "5,000 metered calls / month",
+          "channels": [
+            "MCPize",
+            "RapidAPI",
+            "Zyla API Hub"
+          ],
+          "authHeader": "X-API-Key: <key>"
+        },
+        {
+          "id": "growth_99",
+          "name": "Growth API Key",
+          "priceUsdMonthly": 99,
+          "quota": "30,000 metered calls / month",
+          "channels": [
+            "MCPize",
+            "RapidAPI",
+            "Zyla API Hub"
+          ],
+          "authHeader": "X-API-Key: <key>"
+        }
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "dns_check",
+      "restPath": "/v1/dns-check",
+      "priceUsd": "$0.02",
+      "atomicUsdc": "20000",
+      "description": "Query live DNS records (A, AAAA, MX, TXT, NS, CAA, CNAME, SOA, or ALL) via Cloudflare DNS-over-HTTPS with TTL and DNSSEC AD validation status."
+    },
+    {
+      "name": "dmarc_audit",
+      "restPath": "/v1/dmarc",
+      "priceUsd": "$0.05",
+      "atomicUsdc": "50000",
+      "description": "Audit a domain's SPF, DMARC policy, MX provider, common DKIM selectors, MTA-STS, and BIMI records with a 0-100 deliverability score and DNS fixes."
+    },
+    {
+      "name": "aeo_audit",
+      "restPath": "/v1/aeo",
+      "priceUsd": "$0.08",
+      "atomicUsdc": "80000",
+      "description": "Inspect robots.txt AI crawler policies (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot), llms.txt, sitemap.xml, JSON-LD schema, and page metadata with a 0-100 citation readiness score."
+    },
+    {
+      "name": "sec_form_d_search",
+      "restPath": "/v1/sec-form-d",
+      "priceUsd": "$0.10",
+      "atomicUsdc": "100000",
+      "description": "Search recent U.S. SEC EDGAR Form D and Form D/A private capital raise filings by keyword, lookback days, and optional US state code."
+    },
+    {
+      "name": "grants_gov_search",
+      "restPath": "/v1/grants",
+      "priceUsd": "$0.06",
+      "atomicUsdc": "60000",
+      "description": "Search live public federal grant opportunities from Grants.gov by keyword, status (posted, forecasted, closed), and agency code."
+    }
+  ],
+  "disclosure": "Independent commercial API by Silent Directive LLC. Not affiliated with, endorsed by, or an official service of the U.S. SEC, Grants.gov, or any government agency (16 CFR 461.2)."
+}

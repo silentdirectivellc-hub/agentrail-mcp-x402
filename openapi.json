@@ -1,0 +1,565 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AgentRail Micro-API & Remote MCP Suite",
+    "version": "1.0.0",
+    "summary": "Live DNS, DMARC, AEO, SEC Form D, and Grants.gov endpoints with x402 Base USDC and API key metering",
+    "description": "Stateless edge API and Streamable-HTTP MCP server for AI agents and developer pipelines. Includes 10 free keyless calls/day/IP, HTTP 402 Base USDC per-call settlement ($0.02-$0.10), and fiat API key tiers ($29/$99/mo via MCPize, RapidAPI, and Zyla). Independent commercial API by Silent Directive LLC. Not affiliated with, endorsed by, or an official service of the U.S. SEC, Grants.gov, or any government agency (16 CFR 461.2).",
+    "contact": {
+      "name": "Silent Directive LLC",
+      "url": "https://bm6-agentrail.pages.dev",
+      "email": "ops@silentdirectivellc.com"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/silentdirectivellc-hub/agentrail-mcp-x402/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://bm6-agentrail-api.silentdirectivellc.workers.dev",
+      "description": "Cloudflare Workers global edge"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Subscriber API key issued via MCPize or direct Starter ($29/mo) / Growth ($99/mo) plans"
+      },
+      "RapidAPIProxySecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-RapidAPI-Proxy-Secret",
+        "description": "Verified RapidAPI gateway secret header"
+      },
+      "ZylaApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Zyla-API-Key",
+        "description": "Verified Zyla API Hub gateway header"
+      },
+      "X402PaymentSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "PAYMENT-SIGNATURE",
+        "description": "Base64-encoded x402 EIP-3009 Base USDC authorization (asset 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913, network eip155:8453)"
+      }
+    }
+  },
+  "paths": {
+    "/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Service health, x402 settlement parameters, and tool catalog",
+        "responses": {
+          "200": {
+            "description": "Healthy edge gateway metadata"
+          }
+        }
+      }
+    },
+    "/v1/dns-check": {
+      "get": {
+        "operationId": "dnsCheckGet",
+        "summary": "Live Cloudflare DNS-over-HTTPS record lookup ($0.02 USDC after 10 free/day)",
+        "x-x402": {
+          "priceUsd": "0.02",
+          "atomicUsdc": "20000",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "cloudflare.com"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "A",
+                "AAAA",
+                "MX",
+                "TXT",
+                "NS",
+                "CAA",
+                "CNAME",
+                "SOA"
+              ],
+              "default": "ALL"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DNS record summary with DNSSEC AD status"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required after free daily quota"
+          }
+        }
+      },
+      "post": {
+        "operationId": "dnsCheckPost",
+        "summary": "Live Cloudflare DNS-over-HTTPS record lookup (JSON body)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Public domain name to query, e.g. cloudflare.com"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "ALL",
+                      "A",
+                      "AAAA",
+                      "MX",
+                      "TXT",
+                      "NS",
+                      "CAA",
+                      "CNAME",
+                      "SOA"
+                    ],
+                    "default": "ALL",
+                    "description": "DNS record type or ALL for multi-record summary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DNS record summary"
+          },
+          "402": {
+            "description": "Payment required"
+          }
+        }
+      }
+    },
+    "/v1/dmarc": {
+      "get": {
+        "operationId": "dmarcAuditGet",
+        "summary": "SPF, DMARC, MX, DKIM, MTA-STS, and BIMI deliverability audit ($0.05 USDC)",
+        "x-x402": {
+          "priceUsd": "0.05",
+          "atomicUsdc": "50000",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "stripe.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "0-100 email deliverability audit and remediation records"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required"
+          }
+        }
+      },
+      "post": {
+        "operationId": "dmarcAuditPost",
+        "summary": "Email deliverability & DMARC stack audit (JSON body)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Public domain name to audit, e.g. stripe.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "DMARC stack audit"
+          },
+          "402": {
+            "description": "Payment required"
+          }
+        }
+      }
+    },
+    "/v1/aeo": {
+      "get": {
+        "operationId": "aeoAuditGet",
+        "summary": "AI-search crawler, llms.txt, sitemap, and Schema.org AEO audit ($0.08 USDC)",
+        "x-x402": {
+          "priceUsd": "0.08",
+          "atomicUsdc": "80000",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "cloudflare.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "0-100 AEO citation readiness report"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required"
+          }
+        }
+      },
+      "post": {
+        "operationId": "aeoAuditPost",
+        "summary": "AI-search & AEO audit (JSON body)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "domain"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Public domain or HTTPS URL to audit, e.g. cloudflare.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AEO audit report"
+          },
+          "402": {
+            "description": "Payment required"
+          }
+        }
+      }
+    },
+    "/v1/sec-form-d": {
+      "get": {
+        "operationId": "secFormDSearchGet",
+        "summary": "Search live public SEC EDGAR Form D private placement filings ($0.10 USDC)",
+        "x-x402": {
+          "priceUsd": "0.10",
+          "atomicUsdc": "100000",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "software"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 180
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "CA"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized SEC Form D filings sorted newest-first"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required"
+          }
+        }
+      },
+      "post": {
+        "operationId": "secFormDSearchPost",
+        "summary": "Search live SEC EDGAR Form D filings (JSON body)",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "default": "software",
+                    "description": "Keyword or issuer name to search across Form D filings"
+                  },
+                  "days": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "default": 180,
+                    "description": "Lookback window in days (default 180)"
+                  },
+                  "state": {
+                    "type": "string",
+                    "description": "Optional 2-letter US state code filter, e.g. CA or TX"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "default": 10,
+                    "description": "Maximum filings returned (1-25)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized SEC Form D filings"
+          },
+          "402": {
+            "description": "Payment required"
+          }
+        }
+      }
+    },
+    "/v1/grants": {
+      "get": {
+        "operationId": "grantsGovSearchGet",
+        "summary": "Search live public Grants.gov federal opportunities ($0.06 USDC)",
+        "x-x402": {
+          "priceUsd": "0.06",
+          "atomicUsdc": "60000",
+          "network": "eip155:8453",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "artificial intelligence"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "posted",
+                "forecasted",
+                "closed",
+                "archived"
+              ],
+              "default": "posted"
+            }
+          },
+          {
+            "name": "agency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "NSF"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Normalized federal grant opportunities"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required"
+          }
+        }
+      },
+      "post": {
+        "operationId": "grantsGovSearchPost",
+        "summary": "Search live Grants.gov federal opportunities (JSON body)",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "default": "artificial intelligence",
+                    "description": "Search keyword for federal grant synopses"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "posted",
+                      "forecasted",
+                      "closed",
+                      "archived"
+                    ],
+                    "default": "posted",
+                    "description": "Opportunity status filter"
+                  },
+                  "agency": {
+                    "type": "string",
+                    "description": "Optional agency code filter, e.g. NSF, HHS, DOE, DOD"
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 25,
+                    "default": 10,
+                    "description": "Maximum opportunities returned (1-25)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Normalized federal grant opportunities"
+          },
+          "402": {
+            "description": "Payment required"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "Stateless Streamable-HTTP MCP endpoint (JSON-RPC 2.0: initialize, tools/list, tools/call, resources/list)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jsonrpc",
+                  "method"
+                ],
+                "properties": {
+                  "jsonrpc": {
+                    "type": "string",
+                    "enum": [
+                      "2.0"
+                    ]
+                  },
+                  "id": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "example": "tools/list"
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 MCP response"
+          },
+          "402": {
+            "description": "x402 Base USDC payment required for metered tools/call"
+          }
+        }
+      }
+    }
+  }
+}
